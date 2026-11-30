@@ -1,40 +1,42 @@
 # Compose Visualizer
 
-docker compose ファイルを読み込み、サービス構成・設定・サービス間の依存関係と通信経路をブラウザ上で可視化するツールです。処理はすべてブラウザ内で完結し、ファイルはどこにも送信されません。
+English | [日本語](README.ja.md)
 
-## 使い方
+A browser-based tool that loads a docker compose file and visualizes its services, their configuration, and the dependencies and communication paths between them. Everything runs inside the browser; your file is never sent anywhere.
+
+## Usage
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # dist/ に静的ファイルを出力 (任意の静的ホスティングで配信可)
+npm run build    # outputs static files to dist/ (can be served by any static host)
 npm test
 ```
 
-compose ファイルは次のいずれかで読み込めます。
+You can load a compose file in any of the following ways:
 
-- 「ファイルを開く」ボタン
-- 画面へのドラッグ&ドロップ
-- 左のエディタへの貼り付け・直接編集 (入力に追従して再描画)
+- The "Open file" button (「ファイルを開く」)
+- Drag and drop onto the page
+- Paste into or edit directly in the editor on the left (the graph re-renders as you type)
 
-ノードをクリックするとそのサービスの設定と接続一覧を、エッジをクリックするとその関係を推定した根拠を右パネルに表示します。
+Click a node to show that service's configuration and its connections in the right panel. Click an edge to show the evidence used to infer that relationship.
 
-## 可視化される関係
+## Visualized relationships
 
-| 種類 | 根拠 |
+| Type | Source |
 | --- | --- |
-| 通信 (推定) | `environment` の値や `command` / `entrypoint` に他サービスのホスト名が現れる。URL (`postgres://db:5432`)、`host:port`、ホスト名らしいキー (`*_HOST`, `*_URL`, `*_SERVER` など) の値を対象に、サービス名・`container_name`・`hostname`・ネットワークエイリアス・`links` のエイリアスと照合する |
-| depends_on | `depends_on` (短縮/長形式、`condition` をラベル表示) |
+| Communication (inferred) | Another service's hostname appears in an `environment` value or in `command` / `entrypoint`. URLs (`postgres://db:5432`), `host:port`, and values of hostname-like keys (`*_HOST`, `*_URL`, `*_SERVER`, etc.) are matched against service names, `container_name`, `hostname`, network aliases, and `links` aliases |
+| depends_on | `depends_on` (short and long syntax; `condition` is shown as a label) |
 | links | `links` |
 | network_mode | `network_mode: service:<name>` |
 | volumes_from | `volumes_from` |
-| 公開ポート | `ports` でホストに公開されたポート (HOST ノードから) |
-| 同一ネットワーク | 同じネットワークに属するサービス同士 (初期状態は非表示) |
-| 名前付きボリューム | サービスがマウントする named volume (初期状態は非表示) |
+| Published ports | Ports published to the host via `ports` (from the HOST node) |
+| Same network | Services that belong to the same network (hidden by default) |
+| Named volumes | Named volumes mounted by a service (hidden by default) |
 
-推定通信や `links` の両端に共通のネットワークがない場合、そのエッジは赤で表示され、警告に挙がります。`network_mode: service:x` のサービスは x のネットワークに属するものとして扱います。
+If the two ends of an inferred communication or `links` edge share no common network, the edge is drawn in red and listed in the warnings. A service with `network_mode: service:x` is treated as belonging to x's networks.
 
-## 制限
+## Limitations
 
-- `${VAR}` の変数展開、`env_file` の中身、`extends` / `include` は解決しません。
-- 通信の推定はヒューリスティックです。コード内にハードコードされた接続先や、実行時に組み立てられるホスト名は検出できません。
+- `${VAR}` variable interpolation, the contents of `env_file`, and `extends` / `include` are not resolved.
+- Communication inference is heuristic. It cannot detect connection targets hard-coded in application code or hostnames assembled at runtime.
